@@ -3,7 +3,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import './style.css';
 
-/* Night Desk — Phase 2: first-person grand hotel + the full Night 1 loop.
+/* Night Desk — Phase 3: first-person grand hotel, harder nights, upgrades.
    Guests ring the bell, one is a monster in disguise; question them, check
    ID + security cameras, give keys or turn them away, do jobs, survive
    10 PM -> 6 AM. */
@@ -283,7 +283,7 @@ const M = {
   roomWallB: std({ map: wallpaperTex('#6e2a3e', 'rgba(255,200,140,.15)', 'rgba(255,255,255,.04)'), roughness: .92 }),
   roomWallC: std({ map: wallpaperTex('#33507e', 'rgba(190,220,255,.15)', 'rgba(255,255,255,.04)'), roughness: .92 }),
   ceiling: std({ map: ceilingTex, roughness: .95 }),
-  ceilingPlain: std({ color: 0x463a72, roughness: .95 }),
+  ceilingPlain: std({ color: 0x8a7fc0, roughness: .95 }),
   trim: std({ map: woodPanelTex, roughness: .5, metalness: .08 }),
   wainscot: std({ map: woodPanelTex, color: 0x9a7048, roughness: .58 }),
   gold: std({ color: 0xe8b64c, roughness: .24, metalness: .92 }),
@@ -478,7 +478,7 @@ function wallRun(axis: 'x' | 'z', from: number, to: number, fixed: number, h: nu
     B(len, .07, .31, 1.05, M.trim);                    // chair rail
     const panels = Math.max(1, Math.floor(len / 1.7));
     for (let i = 0; i < panels; i++) {
-      const c = from + (len / panels) * (i + .5), pw = Math.min(1.25, len / panels - .45);
+      const c = Math.min(from, to) + (len / panels) * (i + .5), pw = Math.min(1.25, len / panels - .45);
       for (const s of [-1, 1]) {
         const off = s * .15;
         if (axis === 'x') pushInst(panelInst, c, .52, fixed + off, pw, .68, .03);
@@ -501,7 +501,11 @@ plane(28.4, 12.4, M.marbleFloor, 0, 0, 8, -Math.PI / 2);                 // lobb
 plane(21.2, 18.4, M.woodFloor, 0, -0.005, -7, -Math.PI / 2);             // hall + rooms wood
 // ceilings
 plane(28.4, 12.4, M.ceiling, 0, LOBBY_H, 8, Math.PI / 2);
-plane(21.2, 18.4, M.ceilingPlain, 0, HALL_H, -7, Math.PI / 2);
+{
+  const hallCeilTex = ceilingTex.clone(); hallCeilTex.needsUpdate = true;
+  hallCeilTex.repeat.set(9, 8);
+  plane(21.2, 18.4, std({ map: hallCeilTex, color: 0xb8a8e8, roughness: .95 }), 0, HALL_H, -7, Math.PI / 2);
+}
 
 // lobby outer walls
 wallRun('x', -14, 14, 14, LOBBY_H, M.lobbyWall);
@@ -512,7 +516,7 @@ wallRun('x', -14, -2.1, 2, LOBBY_H, M.lobbyWall);
 wallRun('x', 2.1, 14, 2, LOBBY_H, M.lobbyWall);
 header('x', -2.1, 2.1, 2, 3.35, LOBBY_H, M.lobbyWall);
 // hall end wall + room outer walls
-wallRun('x', -10.4, 10.4, -16, HALL_H, M.hallWall);
+wallRun('x', -10.4, 10.4, -16, HALL_H, M.hallWall, false);
 wallRun('z', -16, 2, -10.4, HALL_H, M.roomWallA);
 wallRun('z', -16, 2, 10.4, HALL_H, M.roomWallB);
 // hall side walls with door gaps (1.16 wide, 2.28 high)
@@ -520,7 +524,7 @@ for (const sx of [-2.4, 2.4]) {
   const edges = [-16];
   for (const dz of doorZ) edges.push(dz - .58, dz + .58);
   edges.push(2);
-  for (let i = 0; i < edges.length; i += 2) wallRun('z', edges[i], edges[i + 1], sx, HALL_H, M.hallWall);
+  for (let i = 0; i < edges.length; i += 2) wallRun('z', edges[i], edges[i + 1], sx, HALL_H, M.hallWall, false);
   for (const dz of doorZ) header('z', dz - .58, dz + .58, sx, 2.28, HALL_H, M.hallWall);
 }
 const roomMats = [M.roomWallA, M.roomWallB, M.roomWallC];
@@ -529,11 +533,11 @@ for (const sx of [-1, 1]) doorZ.forEach((cz, i) => {
   const mat = wallMat(roomMats[i], 6, HALL_H);
   const ry = sx > 0 ? Math.PI / 2 : -Math.PI / 2;
   for (const [z0, z1] of [[cz - 3, cz - .58], [cz + .58, cz + 3]] as const) {
-    plane(z1 - z0, HALL_H, mat, sx * 2.265, HALL_H / 2, (z0 + z1) / 2, 0, ry);
-    box(.05, 1.02, z1 - z0, M.wainscot, sx * 2.24, .51, (z0 + z1) / 2);
-    box(.08, .07, z1 - z0, M.trim, sx * 2.23, 1.05, (z0 + z1) / 2);
+    plane(z1 - z0, HALL_H, mat, sx * 2.535, HALL_H / 2, (z0 + z1) / 2, 0, ry);
+    box(.05, 1.02, z1 - z0, M.wainscot, sx * 2.56, .51, (z0 + z1) / 2);
+    box(.08, .07, z1 - z0, M.trim, sx * 2.57, 1.05, (z0 + z1) / 2);
   }
-  plane(1.16, HALL_H - 2.28, mat, sx * 2.265, (HALL_H + 2.28) / 2, cz, 0, ry);
+  plane(1.16, HALL_H - 2.28, mat, sx * 2.535, (HALL_H + 2.28) / 2, cz, 0, ry);
 });
 // room divider walls
 for (const sx of [-1, 1]) {
@@ -604,12 +608,12 @@ for (const sx of [-1, 1]) for (const cz of doorZ)
 
 /* ---------------- windows: curtains CLOSED everywhere ---------------- */
 function foldedCurtain(w: number, h: number, mat: THREE.Material) {
-  const geo = new THREE.PlaneGeometry(w, h, 72, 6);
+  const geo = new THREE.PlaneGeometry(w, h, 96, 10);
   const pos = geo.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), y = pos.getY(i);
     const fold = Math.sin((x / w) * Math.PI * 14) * .075 + Math.sin((x / w) * Math.PI * 5 + 1.3) * .04;
-    const flare = 1 + (0.5 - (y / h + .5)) * .12;             // slight flare at hem
+    const flare = 1 + (0.5 - (y / h + .5)) * .05;             // gentle flare, clean hem
     pos.setZ(i, fold * flare);
     pos.setX(i, x * flare);
   }
@@ -626,6 +630,10 @@ function windowUnit(x: number, z: number, ry: number, w = 2.0, h = 2.5, sillY = 
   glow.position.set(0, cy, .015); g.add(glow);
   const night = new THREE.Mesh(new THREE.PlaneGeometry(w, h), M.nightGlow);
   night.position.set(0, cy, .03); g.add(night);
+  /* solid velvet backing so no dark gaps show through the folds/hem */
+  const backing = new THREE.Mesh(new THREE.PlaneGeometry(w + .3, h + .42),
+    std({ map: curtainTex, color: 0x8a5a68, roughness: .98 }));
+  backing.position.set(0, cy + .04, .09); g.add(backing);
   // frame + mullions (mostly hidden behind curtains, edges show)
   const fr = (fw: number, fh: number, fx: number, fy: number) => {
     instAt(iBoxWoodDark, x, 0, z, ry, fx, fy, .05, fw, fh, .1);
@@ -753,7 +761,7 @@ function plant(x: number, z: number, h = 1.45, potR = .3) {
   pushInst(iCylWoodDark, x, .5 + (h - .55) / 2, z, .045, h - .55, .045);
   for (let i = 0; i < 13; i++) {
     const a = (i / 13) * Math.PI * 2 + rnd() * .5;
-    const tilt = .45 + rnd() * .75, len = .5 + rnd() * .34;
+    const tilt = .4 + rnd() * .6, len = .38 + rnd() * .24;
     const baseY = h - .42 + rnd() * .3;
     leafInst.push({
       pos: new THREE.Vector3(
@@ -1046,17 +1054,26 @@ function updateClock() {
 }
 updateClock();
 
-/* ---------------- elevator (doors stay closed) ---------------- */
+/* ---------------- elevator (doors closed; weird events may open them) ---------------- */
+const elevatorDoors: { group: THREE.Group; sx: number; openAmt: number }[] = [];
+let elevatorOpenT = 0;  // >0 while the empty elevator stands open
 {
   box(3.0, 3.05, .22, M.woodDark, 0, 1.525, -15.88, true);
   box(2.7, .28, .3, M.gold, 0, 2.92, -15.84);
   for (const sx of [-1, 1]) {
-    box(1.08, 2.62, .12, M.elevatorMetal, sx * .55, 1.31, -15.74, true);
-    box(.82, 1.05, .05, M.brass, sx * .55, 1.95, -15.66);
-    box(.82, .85, .05, M.brass, sx * .55, .68, -15.66);
-    box(.6, .8, .04, M.elevatorMetal, sx * .55, 1.95, -15.63);
-    box(.6, .6, .04, M.elevatorMetal, sx * .55, .68, -15.63);
+    const dg = new THREE.Group(); dg.position.set(sx * .55, 0, -15.74); world.add(dg);
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(1.08, 2.62, .12), M.elevatorMetal);
+    slab.position.y = 1.31; slab.castShadow = true; slab.receiveShadow = true; dg.add(slab);
+    for (const [w, h, y, mat] of [[.82, 1.05, 1.95, M.brass], [.82, .85, .68, M.brass],
+        [.6, .8, 1.95, M.elevatorMetal], [.6, .6, .68, M.elevatorMetal]] as const) {
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(w, h, .05), mat);
+      panel.position.set(0, y, .08 + (w === .6 ? .03 : 0)); dg.add(panel);
+    }
+    elevatorDoors.push({ group: dg, sx, openAmt: 0 });
+    addCollider(sx * .55, -15.74, 1.08, .3);
   }
+  /* dark shaft revealed when the elevator opens by itself */
+  box(2.2, 2.62, .1, std({ color: 0x07040f, roughness: 1 }), 0, 1.31, -15.86);
   box(.06, 2.62, .14, M.brassDark, 0, 1.31, -15.72);
   sign('▲ 1', 1.05, .34, 0, 2.68, -15.66, 0, '#ffe9a8', '#1c1440', '900 96px Trebuchet MS, sans-serif');
   box(.2, .44, .08, M.brassDark, 1.78, 1.3, -15.86);
@@ -1171,6 +1188,7 @@ interface Place {
   collide?: boolean; carpet?: number;
 }
 const placements: Place[] = [];
+const tvMats: THREE.MeshStandardMaterial[] = [];
 const P = (p: Place) => placements.push(p);
 
 /* lobby seating groups (left / right), facing the fireplaces' side walls */
@@ -1181,6 +1199,14 @@ for (const sx of [-1, 1]) {
   P({ file: 'loungeChair', carpet: 0x701c2e, x: sx * 10.7, z: 6.95, ry: sx > 0 ? Math.PI / 2 + .35 : -Math.PI / 2 - .35, dims: [.95, .95, .9], collide: true });
   P({ file: 'loungeChair', carpet: 0x701c2e, x: sx * 10.7, z: 9.05, ry: sx > 0 ? Math.PI / 2 - .35 : -Math.PI / 2 + .35, dims: [.95, .95, .9], collide: true });
   P({ file: 'tableCoffee', x: sx * 11.85, z: 8.0, ry: Math.PI / 2, dims: [1.25, .45, .7], collide: true });
+  /* throw pillows + draped blanket so sofa/chair backs aren't plain boxes */
+  for (const [px, pz, col] of [[sx * 12.72, 7.35, 0xd9a441], [sx * 12.72, 8.65, 0x2e7e8e],
+      [sx * 10.86, 6.95, 0xff8fab], [sx * 10.86, 9.05, 0x7be382]] as const) {
+    const pil = new THREE.Mesh(new THREE.SphereGeometry(.24, 16, 12), std({ color: col, roughness: .97 }));
+    pil.scale.set(.55, 1.05, 1.05); pil.position.set(px, .78, pz);
+    pil.rotation.z = sx * .16; pil.castShadow = true; world.add(pil);
+  }
+  box(.5, .07, 1.15, std({ color: 0xd9a441, roughness: .97 }), sx * 13.18, .99, 8.0);
   P({ file: 'books', x: sx * 11.85, z: 7.75, ry: .5, dims: [.32, .16, .24], y: .45 });
   P({ file: 'plantSmall1', x: sx * 11.85, z: 8.35, dims: [.3, .34, .3], y: .45 });
   P({ file: 'lampRoundFloor', x: sx * 13.35, z: 6.35, dims: [.46, 1.7, .46], collide: true });
@@ -1214,16 +1240,34 @@ P({ file: 'cabinetBedDrawerTable', x: 3.3, z: 4.5, dims: [.62, .68, .48], collid
   const dial = cyl(.13, .13, .06, M.gold, -3.6, .62, 4.83, world, 22); dial.rotation.x = Math.PI / 2;
   box(.6, .06, .04, M.gold, -3.6, .86, 4.82);
 }
-/* hallway props — correctly sized, against walls, clear of doors */
-P({ file: 'benchCushion', x: -1.9, z: -10, ry: Math.PI / 2, dims: [1.8, .55, .55], collide: true });
-P({ file: 'lampRoundFloor', x: 1.95, z: -10, dims: [.46, 1.7, .46], collide: true });
-P({ file: 'loungeChair', carpet: 0x701c2e, x: 1.72, z: -4, ry: -Math.PI / 2, dims: [.95, .95, .9], collide: true });
-P({ file: 'sideTableDrawers', x: -1.98, z: -4, ry: Math.PI / 2, dims: [1.0, .55, .45], collide: true });
-P({ file: 'books', x: -1.98, z: -4, ry: .4, dims: [.32, .16, .24], y: .55 });
-P({ file: 'trashcan', x: 1.95, z: 1.35, dims: [.42, .68, .42], collide: true });
-plant(-1.8, -15.05, 1.35, .3); plant(1.8, -15.05, 1.35, .3);
-suitcase(-1.85, 0, -6.05, Math.PI / 2 + .1, 0x2e7e5a, .74, .5, .25);
-addCollider(-1.85, -6.05, .55, .9);
+/* hallway: OPEN and clean (Dawud: no big wooden panels). Only two low
+   upholstered benches hugging the walls between doors + plants by the
+   elevator. Nothing blocks the walkway or the view. */
+function hallBench(sx: number, cz: number) {
+  const x = sx * 2.02;
+  const g = new THREE.Group(); g.position.set(x, 0, cz); world.add(g);
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(.52, .16, 1.7), std({ color: 0x7e1c2e, roughness: .95 }));
+  seat.position.y = .46; seat.castShadow = true; seat.receiveShadow = true; g.add(seat);
+  const seatTop = new THREE.Mesh(new THREE.SphereGeometry(.5, 18, 12), std({ color: 0x9e2438, roughness: .97 }));
+  seatTop.scale.set(.52, .16, 1.72); seatTop.position.y = .54; seatTop.castShadow = true; g.add(seatTop);
+  const base = new THREE.Mesh(new THREE.BoxGeometry(.44, .34, 1.56), M.woodDark);
+  base.position.y = .2; base.castShadow = true; g.add(base);
+  for (const dz of [-.72, .72]) for (const dx of [-.17, .17]) {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(.035, .045, .14, 10), M.brassDark);
+    leg.position.set(dx, .07, dz); g.add(leg);
+  }
+  for (const dz of [-.48, .48]) {  // little throw pillows against the wall
+    const pil = new THREE.Mesh(new THREE.SphereGeometry(.2, 16, 12),
+      std({ color: dz < 0 ? 0xd9a441 : 0x2e7e8e, roughness: .97 }));
+    pil.scale.set(.55, 1.05, 1.05); pil.position.set(sx * .17, .68, dz);
+    pil.rotation.z = sx * .18; pil.castShadow = true; g.add(pil);
+  }
+  addCollider(x, cz, .62, 1.8);
+  blob(x, cz, 1.05, 2.15);
+}
+hallBench(-1, -10);
+hallBench(1, -4);
+plant(-1.8, -15.05, 1.3, .28); plant(1.8, -15.05, 1.3, .28);
 
 /* guest rooms */
 const blanketCols = [0x2e7e8e, 0x9e2438, 0x5b2a86, 0x2e7e5a, 0xb06a28, 0x33507e];
@@ -1238,9 +1282,17 @@ for (const sx of [-1, 1]) for (const cz of doorZ) {
   box(bedW - .06, .13, 1.45, std({ color: blanketCols[i], roughness: .96 }), bedX, .6, bedZ + .28);
   box(bedW - .06, .05, .34, M.white, bedX, .68, bedZ - .32);
   for (const off of dbl ? [-.44, .44] : [0]) {
-    const pil = box(.66, .17, .44, M.white, bedX + off, .72, bedZ - .78);
-    pil.rotation.x = -.16;
+    const pil = new THREE.Mesh(new THREE.SphereGeometry(.5, 20, 14),
+      std({ color: 0xf7efdb, roughness: .97 }));
+    pil.scale.set(.68, .2, .46); pil.position.set(bedX + off, .71, bedZ - .78);
+    pil.rotation.x = -.16; pil.castShadow = true; pil.receiveShadow = true; world.add(pil);
+    const pip = new THREE.Mesh(new THREE.TorusGeometry(.5, .016, 8, 36),
+      std({ color: blanketCols[i], roughness: .9 }));
+    pip.scale.set(.68, .46, 1); pip.position.copy(pil.position);
+    pip.rotation.x = Math.PI / 2 - .16; world.add(pip);
   }
+  /* folded throw across the foot of the bed */
+  box(bedW - .1, .06, .42, std({ color: 0xf0e2c4, roughness: .97 }), bedX, .69, bedZ + .82);
   // nightstands + lamps either side of the bed
   for (const s2 of [-1, 1]) {
     const nx = bedX + s2 * (bedW / 2 + .38);
@@ -1257,23 +1309,39 @@ for (const sx of [-1, 1]) for (const cz of doorZ) {
   {
     const tx = sx * 2.88, tz = cz - 1.75;
     box(.09, .84, 1.42, M.black, tx, 1.02, tz, true);
-    const staticTex = makeTex(128, 96, (g, w, h) => {
-      g.fillStyle = '#1a2440'; g.fillRect(0, 0, w, h);
-      for (let n = 0; n < 2400; n++) {
-        g.fillStyle = `rgba(${140 + rnd() * 115},${170 + rnd() * 85},255,${rnd() * .45})`;
-        g.fillRect(rnd() * w, rnd() * h, 2, 2);
+    const staticTex = makeTex(256, 160, (g, w, h) => {
+      const grad = g.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, '#16245e'); grad.addColorStop(.7, '#2a3a7e'); grad.addColorStop(1, '#101838');
+      g.fillStyle = grad; g.fillRect(0, 0, w, h);
+      g.fillStyle = '#fff6cf';
+      for (let n = 0; n < 70; n++) g.fillRect(rnd() * w, rnd() * h * .62, 2, 2);
+      g.beginPath(); g.arc(w * .78, h * .26, 17, 0, 7); g.fillStyle = '#ffeeb0'; g.fill();
+      g.beginPath(); g.arc(w * .78 - 8, h * .26 - 4, 14, 0, 7); g.fillStyle = '#1c2a66'; g.fill();
+      g.fillStyle = '#0b1230';
+      g.beginPath(); g.moveTo(0, h); g.lineTo(0, h * .78); g.lineTo(w * .3, h * .6);
+      g.lineTo(w * .55, h * .8); g.lineTo(w * .8, h * .66); g.lineTo(w, h * .8); g.lineTo(w, h);
+      g.closePath(); g.fill();
+      g.fillStyle = '#ffca5f';
+      for (let n = 0; n < 12; n++) g.fillRect(10 + rnd() * (w - 20), h * .8 + rnd() * h * .14, 4, 5);
+      g.fillStyle = 'rgba(255,255,255,.9)'; g.font = '900 17px Trebuchet MS, sans-serif';
+      g.textAlign = 'left'; g.fillText('NIGHT NEWS', 10, 24);
+      g.fillStyle = '#ff5a5a'; g.beginPath(); g.arc(w - 16, 18, 6, 0, 7); g.fill();
+      for (let y = 0; y < h; y += 4) { g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(0, y, w, 1.6); }
+      for (let n = 0; n < 500; n++) {
+        g.fillStyle = `rgba(190,215,255,${rnd() * .22})`;
+        g.fillRect(rnd() * w, rnd() * h, 2, 1.4);
       }
-      g.fillStyle = 'rgba(255,240,200,.85)'; g.beginPath(); g.arc(w * .72, h * .3, 11, 0, 7); g.fill();
-      g.fillStyle = '#0b0f2a'; g.fillRect(w * .3, h * .55, w * .34, h * .45);
     });
-    plane(1.3, .72, std({ map: staticTex, emissive: 0xaac4ff, emissiveMap: staticTex, emissiveIntensity: .7 }),
+    const tvMat = std({ map: staticTex, emissive: 0xaac4ff, emissiveMap: staticTex, emissiveIntensity: .75 });
+    tvMats.push(tvMat);
+    plane(1.3, .72, tvMat,
       tx + sx * .055, 1.02, tz, 0, sx > 0 ? Math.PI / 2 : -Math.PI / 2);
   }
   bookshelf(sx * 2.92, cz + 1.95, sx > 0 ? Math.PI / 2 : -Math.PI / 2);
   // armchair + floor lamp reading corner by the window
   P({ file: 'loungeChair', carpet: 0x2e6e52, x: sx * 9.35, z: cz + .72, ry: sx > 0 ? Math.PI / 2 + .5 : -Math.PI / 2 - .5, dims: [.95, .95, .9], collide: true });
   P({ file: 'lampRoundFloor', x: sx * 9.75, z: cz + 1.95, dims: [.46, 1.7, .46], collide: true });
-  plant(sx * 3.85, cz + 2.15, 1.3, .3);
+  plant(sx * 4.35, cz + 1.95, 1.22, .27);
   suitcase(sx * 4.6, 0, cz - 2.45, .2, blanketCols[(i + 2) % 6], .74, .5, .25);
   addCollider(sx * 4.6, cz - 2.45, .9, .6);
   P({ file: 'trashcan', x: sx * 3.85, z: cz - 2.6, dims: [.42, .68, .42], collide: true });
@@ -1355,7 +1423,7 @@ async function loadModels(onProgress: (p: number) => void) {
         case 'metal': m.color.set(0xc8b088); m.metalness = .82; m.roughness = .34; break;
         case 'metalDark': m.color.set(0x3a4048); m.metalness = .6; break;
         case 'lamp':
-          m.color.set(0xffd9a0); m.emissive.set(0xffa63d); m.emissiveIntensity = 1.1; break;
+          m.color.set(0xffe0b0); m.emissive.set(0xffa63d); m.emissiveIntensity = 1.35; m.roughness = .55; break;
         case '_defaultMat': m.color.set(0xe8dcc4); break;
       }
       mesh.material = m;
@@ -1453,7 +1521,7 @@ function step(dt: number) {
   fwd += -joyVec.y; strafe += joyVec.x;
   const len = Math.hypot(fwd, strafe);
   if (len > 1) { fwd /= len; strafe /= len; }
-  const speed = 3.6;
+  const speed = 3.6 + save.upgrades.shoes * .38;  // comfy-shoes upgrade
   const sin = Math.sin(player.yaw), cos = Math.cos(player.yaw);
   const tx = (-sin * fwd + cos * strafe) * speed;
   const tz = (-cos * fwd - sin * strafe) * speed;
@@ -1560,7 +1628,7 @@ function loop(now: number) {
     const gdt = dt * timeMul;
     const n = Math.max(1, Math.ceil(dt / .033));
     for (let i = 0; i < n; i++) step(dt / n);
-    if (nightActive && !nightEnded) gameMinutes = Math.min(1799, gameMinutes + gdt * GAME_MIN_PER_SEC);
+    if (nightActive && !nightEnded) gameMinutes = Math.min(1799, gameMinutes + gdt * GAME_MIN_PER_SEC * (uiBlocked() ? .07 : 1));
     updateClock();
     updateGame(gdt, now / 1000);
     pendulum.rotation.z = Math.sin(now / 1000 * Math.PI) * .32;
@@ -1594,7 +1662,7 @@ $('menuBtn').addEventListener('click', () => {
   promptEl.classList.add('hidden'); resetNight(); show(homeEl);
 });
 $('playBtn').addEventListener('click', async () => {
-  if (built) { playing = true; show(null); startNight(); return; }
+  if (built) { bankAtNightStart = save.money; money = save.money; playing = true; show(null); startNight(save.nextNight); return; }
   show(loadingEl);
   const loadStart = performance.now();
   loadBar.style.width = '0%'; loadText.textContent = 'Loading the hotel… 0%';
@@ -1604,10 +1672,11 @@ $('playBtn').addEventListener('click', async () => {
     loadText.textContent = pct < 100 ? `Loading the hotel… ${pct}%` : 'Ringing the bell… 🔔';
   });
   built = true;
+  bankAtNightStart = save.money; money = save.money;
   resetNight();
   renderer.render(scene, camera);
   await new Promise(r => setTimeout(r, Math.max(300, 1150 - (performance.now() - loadStart))));
-  playing = true; show(null); startNight();
+  playing = true; show(null); startNight(save.nextNight);
 });
 
 /* ================================================================
@@ -1625,10 +1694,34 @@ const progressWrapEl = $('progressWrap'), progressLabelEl = $('progressLabel'), 
 
 let nightActive = false, nightEnded = false, camOpen = false;
 let timeMul = 1;
-let money = 0, tipsEarned = 0, guestsServed = 0, guestsTurnedAway = 0, jobsDone = 0;
-let monsterCaught = false, monsterCheckedIn = false;
+/* ---- persistent progress + upgrades (localStorage) ---- */
+type UpgradeId = 'cam' | 'flash' | 'shoes' | 'tipjar';
+interface SaveData { bestNight: number; nextNight: number; money: number; upgrades: Record<UpgradeId, number> }
+const SAVE_KEY = 'nightDeskSaveV1';
+function loadSave(): SaveData {
+  const fresh: SaveData = { bestNight: 0, nextNight: 1, money: 0, upgrades: { cam: 0, flash: 0, shoes: 0, tipjar: 0 } };
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return fresh;
+    const d = JSON.parse(raw) as Partial<SaveData>;
+    return {
+      bestNight: Math.max(0, d.bestNight ?? 0),
+      nextNight: Math.max(1, d.nextNight ?? 1),
+      money: Math.max(0, d.money ?? 0),
+      upgrades: { ...fresh.upgrades, ...(d.upgrades ?? {}) },
+    };
+  } catch { return fresh; }
+}
+const save = loadSave();
+function saveGame() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch { /* private mode */ } }
+let currentNight = save.nextNight;
+let pendingNextNight = currentNight + 1;
+let bankAtNightStart = save.money;
+let money = save.money, tipsEarned = 0, guestsServed = 0, guestsTurnedAway = 0, jobsDone = 0;
+let monstersExpected = 1, monstersCaught = 0, bossCaught = false, monsterCheckedIn = false;
 let carrying: string | null = null;
-let roster: GuestDef[] = [], monsterIdx = 0, guestCounter = 0;
+let roster: GuestDef[] = [], rosterProfiles: Profile[] = [], monsterIndices = new Set<number>();
+let monsterIdx = 0, guestCounter = 0;
 let eventQueue: string[] = [], jobQueue: string[] = [];
 const occupiedRooms = new Set<number>();
 let timers: { t: number; fn: () => void }[] = [];
@@ -1657,7 +1750,12 @@ function updateHudClock() {
   clockHudEl.textContent = `${emoji} ${fmtClock(gameMinutes)}`;
   $('camTime').textContent = fmtClock(gameMinutes);
 }
-function updateMoney() { moneyHudEl.textContent = `💵 $${money}`; }
+function updateMoney() {
+  moneyHudEl.textContent = `💵 $${money}`;
+  $('nightHud').textContent = `🌙 Night ${currentNight}`;
+  const sm = document.getElementById('shopMoney');
+  if (sm) sm.textContent = `💵 $${money}`;
+}
 function toast(msg: string, bad = false, ms = 2600) {
   toastEl.textContent = msg;
   toastEl.classList.toggle('bad', bad);
@@ -1667,6 +1765,7 @@ function toast(msg: string, bad = false, ms = 2600) {
 }
 function addMinutes(m: number) { gameMinutes = Math.min(1799, gameMinutes + m); updateClock(); updateHudClock(); }
 function earn(amount: number, why: string) {
+  if (amount > 0) amount = Math.round(amount * (1 + save.upgrades.tipjar * .25));  // tip-jar upgrade
   money = Math.max(0, money + amount); tipsEarned += Math.max(0, amount); updateMoney();
   toast(amount >= 0 ? `💵 +$${amount} — ${why}` : `💸 $${amount} — ${why}`, amount < 0);
 }
@@ -1849,6 +1948,124 @@ const MONSTER_LINES = {
   grumpy: "No room? Pity. I shall find another hotel to… visit tonight.",
 };
 
+/* ---------------- clue profiles: harder, but always fair ----------------
+   Night 1 monster is obvious. Later monsters have 2-3 SUBTLE clues from
+   different sources (answers / ID / behaviour / cameras); normal guests
+   may have ONE odd-but-innocent trait, so one clue is never proof.
+   Boss monsters (every 3rd night) have exactly 2 faint clues. */
+interface Profile {
+  isMonster: boolean; boss: boolean;
+  clues: string[];            // monster clue sources: answers|id|behaviour|cam
+  odd: string | null;         // normal guest's one innocent odd trait source
+  tell: 'still' | 'tilt' | 'noblink' | 'all' | null;
+  claimedName: string;
+  idName: string; idFrom: string; idBorn: string; idExpires: string;
+  idPhoto: 'normal' | 'shadow' | 'faint' | 'blurry';
+  idNote: string;
+  camClue: boolean; camFeed: number; camFlicker: boolean;  // camFeed -1 = every feed
+  lines: { greeting: string; nameLine: string; whyLine: string; idLine: string; farewell: string; grumpy: string };
+  serviceLine: string;
+}
+const SERVICE_LINES: Record<string, string> = {
+  milo: "YES! Food! You're the best. Tell Grandma I said thanks!",
+  rose: "Oh, thank you, dear. You're too kind to an old lady.",
+  sterling: "Prompt. Efficient. I approve.",
+  tara: "Ooh, perfect timing! This is going in my hotel review.",
+  long: "Thank you. Mind your head on the way out — I always do.",
+  violet: "Darling, you spoil me. Tea tomorrow, yes?",
+  bruno: "Grazie! It smells ALMOST as good as Bruno's cooking.",
+  zoe: "Sweet, thanks! Five stars for you.",
+};
+function misspell(name: string): string {
+  const parts = name.split(' ');
+  const last = parts[parts.length - 1];
+  if (last.length > 3) parts[parts.length - 1] = last.slice(0, 1) + last[2] + last[1] + last.slice(3);
+  return parts.join(' ');
+}
+function makeProfile(def: GuestDef, isMonster: boolean, boss: boolean, night: number): Profile {
+  const prof: Profile = {
+    isMonster, boss, clues: [], odd: null, tell: null,
+    claimedName: def.name,
+    idName: def.name.toUpperCase(), idFrom: def.from, idBorn: def.born, idExpires: '2029',
+    idPhoto: 'normal', idNote: '',
+    camClue: false, camFeed: -1, camFlicker: false,
+    lines: { greeting: def.greeting, nameLine: def.nameLine, whyLine: def.whyLine,
+      idLine: def.idLine, farewell: def.farewell, grumpy: def.grumpy },
+    serviceLine: SERVICE_LINES[def.id] ?? 'Thank you so much!',
+  };
+  if (isMonster && night <= 1) {
+    prof.clues = ['answers', 'id', 'behaviour', 'cam'];
+    prof.tell = 'all'; prof.claimedName = 'Mr. Smith';
+    prof.idName = 'COUNT NOBODY'; prof.idFrom = '???'; prof.idBorn = '1824';
+    prof.idExpires = '1924 ⚠️'; prof.idPhoto = 'shadow';
+    prof.idNote = '⚠️ Expired 100 years ago… and that is NOT the guest in the photo.';
+    prof.camClue = true; prof.camFeed = -1;
+    prof.lines = { ...MONSTER_LINES };
+    return prof;
+  }
+  if (isMonster) {
+    const sources = shuffle(['answers', 'id', 'behaviour', 'cam']);
+    const count = boss ? 2 : night === 2 ? 3 : (Math.random() < .5 ? 2 : 3);
+    prof.clues = sources.slice(0, count);
+    prof.lines.greeting = boss
+      ? `Good evening. ${def.name}. I have been… expected.`
+      : def.greeting;
+    for (const src of prof.clues) {
+      if (src === 'answers') {
+        const which = ['name', 'why', 'id'][Math.floor(Math.random() * 2)];
+        if (which === 'name') prof.lines.nameLine =
+          `${def.name.split(' ')[0]}… ${def.name.split(' ').slice(1).join(' ') || def.name}. Yes. That is definitely my name. I practise it.`;
+        else if (which === 'why') prof.lines.whyLine =
+          'I am very tired. And hungry. Mostly… hungry. For sleep. In a room with a lock.';
+        else prof.lines.idLine =
+          'My ID? Of course. It is very normal. Please do not stare at the photo.';
+      } else if (src === 'id') {
+        const variant = ['expiry', 'born', 'name', 'photo', 'from'][Math.floor(Math.random() * 5)];
+        if (variant === 'expiry') { prof.idExpires = '2019 ⚠️'; prof.idNote = '⚠️ This ID expired years ago.'; }
+        else if (variant === 'born') { prof.idBorn = '1824'; prof.idNote = '⚠️ Born in 1824?! That would make them 200 years old.'; }
+        else if (variant === 'name') {
+          prof.idName = misspell(def.name).toUpperCase();
+          prof.idNote = '⚠️ The name on the ID is spelled differently…';
+        } else if (variant === 'photo') {
+          prof.idPhoto = 'faint';
+          prof.idNote = '⚠️ The photo looks… shadowy. Are those glowing eyes?';
+        } else { prof.idFrom = '???'; prof.idNote = '⚠️ "From: ???" — that is not a place.'; }
+      } else if (src === 'behaviour') {
+        prof.tell = (['still', 'tilt', 'noblink'] as const)[Math.floor(Math.random() * 2)];
+      } else if (src === 'cam') {
+        prof.camClue = true;
+        prof.camFeed = boss || night >= 4 ? Math.floor(Math.random() * 2) : -1;
+        prof.camFlicker = boss || night >= 5;
+      }
+    }
+    prof.lines.farewell = boss ? 'Excellent. I shall… settle in. Hee hee hee.' : def.farewell;
+    prof.lines.grumpy = 'No room? Pity. I shall find another hotel to… visit tonight.';
+    return prof;
+  }
+  /* normal guest: maybe ONE innocent odd trait (red herring) */
+  if (night >= 2 && Math.random() < .6) {
+    const src = ['answers', 'id', 'behaviour', 'cam'][Math.floor(Math.random() * 4)];
+    prof.odd = src;
+    if (src === 'answers') {
+      prof.lines.whyLine = "Oh! Um. Just… visiting. Normal visiting. Why, do I look suspicious? Sorry, I get nervous.";
+    } else if (src === 'id') {
+      if (Math.random() < .5) {
+        prof.idPhoto = 'blurry';
+        prof.idNote = 'The photo is blurry — looks like it was taken in a hurry.';
+      } else {
+        prof.idExpires = '2025';
+        prof.idNote = 'Expired last year. Oops — they probably just forgot to renew it.';
+      }
+    } else if (src === 'behaviour') {
+      prof.tell = (['still', 'noblink'] as const)[Math.floor(Math.random() * 2)];
+    } else if (src === 'cam') {
+      prof.camFeed = Math.floor(Math.random() * 2);  // lighting glitch on one feed
+      prof.camFlicker = true;
+    }
+  }
+  return prof;
+}
+
 /* ---------------- cartoon guest characters ---------------- */
 const matCache = new Map<number, THREE.MeshStandardMaterial>();
 function cmat(color: number, rough = .82) {
@@ -1870,19 +2087,20 @@ const GEO = {
   hairCap: new THREE.SphereGeometry(.27, 24, 14, 0, Math.PI * 2, 0, Math.PI * .55),
 };
 interface Guest {
-  def: GuestDef; isMonster: boolean; group: THREE.Group; body: THREE.Group;
+  def: GuestDef; isMonster: boolean; profile: Profile; group: THREE.Group; body: THREE.Group;
   head: THREE.Group; armL: THREE.Group; armR: THREE.Group; legL: THREE.Group; legR: THREE.Group;
   eyeL: THREE.Mesh; eyeR: THREE.Mesh; mouth: THREE.Mesh;
   state: string; tasks: ((dt: number) => boolean)[]; moving: boolean;
   walkPhase: number; blinkT: number; idleT: number; yaw: number; targetYaw: number;
   asked: Set<string>; seenId: boolean; resolved: boolean; room: number | null;
-  talk: Interactable | null; shadowOn: boolean;
+  talk: Interactable | null; shadowOn: boolean; takingTray: number; heldTray: THREE.Group | null;
   origMats: Map<THREE.Mesh, THREE.Material | THREE.Material[]>;
 }
 const guests: Guest[] = [];
 let activeGuest: Guest | null = null;
-const shadowMat = std({ color: 0x0a0618, roughness: .95, emissive: 0x1a0b33, emissiveIntensity: .55 });
+const shadowMat = std({ color: 0x0a0618, roughness: .95, emissive: 0x1a0b33, emissiveIntensity: .55, transparent: true, opacity: 1 });
 const glowEyeMat = std({ color: 0xffd23f, emissive: 0xffb800, emissiveIntensity: 3.2, roughness: .3 });
+const bossEyeMat = std({ color: 0xff5a5a, emissive: 0xff2222, emissiveIntensity: 3.6, roughness: .3 });
 
 function part(geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number,
   parent: THREE.Object3D, shadow = false) {
@@ -1890,7 +2108,8 @@ function part(geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: numb
   m.position.set(x, y, z); m.castShadow = shadow; m.receiveShadow = true;
   parent.add(m); return m;
 }
-function buildGuest(def: GuestDef, isMonster: boolean): Guest {
+function buildGuest(def: GuestDef, profile: Profile): Guest {
+  const isMonster = profile.isMonster;
   const L = def.look;
   const group = new THREE.Group();
   const body = new THREE.Group(); group.add(body);
@@ -2088,7 +2307,7 @@ function buildGuest(def: GuestDef, isMonster: boolean): Guest {
       break;
     }
   }
-  group.scale.set(L.w * 1.07, L.h * 1.07, L.w * 1.07);
+  group.scale.set(L.w * 1.07, L.h * 1.07 * (profile.boss ? 1.13 : 1), L.w * 1.07);
   /* soft blob shadow */
   const blobM = new THREE.Mesh(new THREE.PlaneGeometry(.95, .95), blobMat);
   blobM.rotation.x = -Math.PI / 2; blobM.position.y = .025; blobM.renderOrder = 1;
@@ -2096,17 +2315,21 @@ function buildGuest(def: GuestDef, isMonster: boolean): Guest {
   group.visible = false;
   world.add(group);
   const g: Guest = {
-    def, isMonster, group, body, head, armL, armR, legL, legR, eyeL, eyeR, mouth,
+    def, isMonster, profile, group, body, head, armL, armR, legL, legR, eyeL, eyeR, mouth,
     state: 'new', tasks: [], moving: false, walkPhase: Math.random() * 6,
     blinkT: 1 + Math.random() * 2.5, idleT: Math.random() * 10,
     yaw: Math.PI, targetYaw: Math.PI, asked: new Set(), seenId: false,
-    resolved: false, room: null, talk: null, shadowOn: false, origMats: new Map(),
+    resolved: false, room: null, talk: null, shadowOn: false, takingTray: 0, heldTray: null, origMats: new Map(),
   };
   guests.push(g);
   return g;
 }
-function setShadowForm(g: Guest, on: boolean) {
-  if (g.shadowOn === on) return;
+function setShadowForm(g: Guest, on: boolean, strength = 1) {
+  if (on) {
+    shadowMat.opacity = .3 + .7 * strength;
+    shadowMat.emissiveIntensity = .25 + .6 * strength;
+  }
+  if (g.shadowOn === on && !on) return;
   g.shadowOn = on;
   g.group.traverse(o => {
     const mesh = o as THREE.Mesh;
@@ -2119,31 +2342,33 @@ function setShadowForm(g: Guest, on: boolean) {
     }
   });
   for (const eye of [g.eyeL, g.eyeR]) {
-    if (on) { eye.material = glowEyeMat; eye.scale.set(1.5, 1.9, .8); }
-    else { eye.material = g.origMats.get(eye) as THREE.Material; eye.scale.set(1, 1.25, .55); }
+    if (on) {
+      eye.material = g.profile.boss ? bossEyeMat : glowEyeMat;
+      eye.scale.set(1 + .6 * strength, 1.25 + .75 * strength, .8);
+    } else { eye.material = g.origMats.get(eye) as THREE.Material; eye.scale.set(1, 1.25, .55); }
   }
-  g.body.scale.setScalar(on ? 1.06 : 1);
+  g.body.scale.setScalar(on ? 1 + .07 * strength : 1);
 }
 
 /* flat portrait for dialogue + ID card */
-function drawPortrait(cv: HTMLCanvasElement, def: GuestDef, shadow = false) {
+function drawPortrait(cv: HTMLCanvasElement, def: GuestDef, shadow: boolean | 'faint' | 'blurry' = false) {
   const g = cv.getContext('2d')!;
   const w = cv.width, h = cv.height;
   const hex = (c: number) => '#' + c.toString(16).padStart(6, '0');
   const grad = g.createLinearGradient(0, 0, 0, h);
-  if (shadow) { grad.addColorStop(0, '#241538'); grad.addColorStop(1, '#07040f'); }
+  if (shadow === true) { grad.addColorStop(0, '#241538'); grad.addColorStop(1, '#07040f'); }
   else { grad.addColorStop(0, '#7ec8f2'); grad.addColorStop(1, '#2a4a75'); }
   g.fillStyle = grad; g.fillRect(0, 0, w, h);
-  if (!shadow) { // sparkle backdrop
+  if (shadow !== true) { // sparkle backdrop
     g.fillStyle = 'rgba(255,240,200,.8)';
     for (const [x, y, r] of [[.14, .16, 3], [.86, .12, 2.5], [.78, .34, 2], [.1, .42, 2]] as const) {
       g.beginPath(); g.arc(w * x, h * y, r, 0, 7); g.fill();
     }
   }
   const cx = w / 2, headR = w * .27, headY = h * .44;
-  const skin = shadow ? '#0d0819' : hex(def.look.skin);
-  const top = shadow ? '#0d0819' : hex(def.look.top);
-  const hair = shadow ? '#0d0819' : hex(def.look.hair);
+  const skin = shadow === true ? '#0d0819' : hex(def.look.skin);
+  const top = shadow === true ? '#0d0819' : hex(def.look.top);
+  const hair = shadow === true ? '#0d0819' : hex(def.look.hair);
   /* shoulders */
   g.fillStyle = top;
   g.beginPath(); g.ellipse(cx, h * 1.02, w * .42, h * .34, 0, Math.PI, 0); g.fill();
@@ -2153,7 +2378,7 @@ function drawPortrait(cv: HTMLCanvasElement, def: GuestDef, shadow = false) {
   g.fillRect(cx - headR * .32, headY + headR * .6, headR * .64, headR * .7);
   g.beginPath(); g.ellipse(cx, headY, headR * .92, headR * 1.05, 0, 0, 7); g.fill();
   g.beginPath(); g.arc(cx - headR * .95, headY, headR * .2, 0, 7); g.arc(cx + headR * .95, headY, headR * .2, 0, 7); g.fill();
-  if (shadow) {
+  if (shadow === true) {
     g.fillStyle = '#ffd23f';
     g.shadowColor = '#ffb800'; g.shadowBlur = 16;
     g.beginPath(); g.ellipse(cx - headR * .36, headY - headR * .08, headR * .13, headR * .2, 0, 0, 7); g.fill();
@@ -2242,6 +2467,22 @@ function drawPortrait(cv: HTMLCanvasElement, def: GuestDef, shadow = false) {
     g.fillStyle = '#d84a2e';
     g.beginPath(); g.ellipse(cx, headY + headR * 1.02, headR * .72, headR * .3, 0, 0, 7); g.fill();
   }
+  if (shadow === 'faint') {
+    /* mostly-normal photo, but the face is in shadow with faint glowing eyes */
+    const sh = g.createRadialGradient(cx, headY, headR * .2, cx, headY, headR * 1.5);
+    sh.addColorStop(0, 'rgba(10,5,26,.62)'); sh.addColorStop(1, 'rgba(10,5,26,.12)');
+    g.fillStyle = sh; g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(255,210,63,.85)'; g.shadowColor = '#ffb800'; g.shadowBlur = 9;
+    g.beginPath(); g.ellipse(cx - headR * .36, headY - headR * .02, headR * .09, headR * .14, 0, 0, 7); g.fill();
+    g.beginPath(); g.ellipse(cx + headR * .36, headY - headR * .02, headR * .09, headR * .14, 0, 0, 7); g.fill();
+    g.shadowBlur = 0;
+  } else if (shadow === 'blurry') {
+    g.fillStyle = 'rgba(220,230,245,.34)'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 5;
+    for (let i = 0; i < 5; i++) {
+      g.beginPath(); g.moveTo(0, h * (.2 + i * .16)); g.lineTo(w, h * (.14 + i * .16)); g.stroke();
+    }
+  }
 }
 
 /* ---------------- desk monitor + security cameras ---------------- */
@@ -2304,8 +2545,8 @@ function openCameras() {
   hudEl.style.visibility = 'hidden';
   camUIEl.classList.remove('hidden');
   canvas.classList.add('camfeed');
-  for (const g of guests) if (g.isMonster && g.group.visible) setShadowForm(g, true);
   setCamFeed(camFeedIdx);
+  applyCamForms(performance.now() / 1000);
   sfx.camBlip();
 }
 function closeCameras() {
@@ -2318,13 +2559,34 @@ function closeCameras() {
   for (const g of guests) setShadowForm(g, false);
   sfx.camBlip();
 }
+/* Who looks like a shadow on this feed? Monsters with a camera clue
+   (fainter on later nights, clearer with camera upgrades, boss only
+   flickers on one feed); a normal guest may glitch on ONE feed only. */
+function applyCamForms(t: number) {
+  for (const g of guests) {
+    if (!g.group.visible) { if (g.shadowOn) setShadowForm(g, false); continue; }
+    const prof = g.profile;
+    let strength = 0;
+    if (g.isMonster && prof.camClue && (prof.camFeed < 0 || prof.camFeed === camFeedIdx)) {
+      const base = currentNight <= 1 ? 1 : prof.boss ? .5 : Math.max(.45, .85 - currentNight * .07);
+      strength = Math.min(1, base + save.upgrades.cam * .24);
+      if (prof.camFlicker && (t % 4.2) > 1.5) strength = 0;   // only flickers into view
+    } else if (!g.isMonster && prof.odd === 'cam' && prof.camFeed === camFeedIdx) {
+      strength = (t % 3.4) < 1.1 ? .34 : 0;                    // innocent lighting glitch
+    }
+    if (strength > 0) setShadowForm(g, true, strength);
+    else if (g.shadowOn) setShadowForm(g, false);
+  }
+}
 function setCamFeed(i: number) {
   camFeedIdx = i;
   $('camLabel').textContent = CAM_FEEDS[i].label;
   document.querySelectorAll('.cambtn').forEach((b, bi) => b.classList.toggle('on', bi === i));
+  if (camOpen) applyCamForms(performance.now() / 1000);
   updateHudClock(); lastHudMinute = -1; updateHudClock();
 }
 function renderCamFeed(t: number) {
+  applyCamForms(t);
   const feed = CAM_FEEDS[camFeedIdx];
   secCam.position.set(
     feed.pos.x + Math.sin(t * .6) * .05,
@@ -2380,6 +2642,12 @@ const trayProp = buildTray(); trayProp.position.set(2.95, 1.17, 6.32); trayProp.
 const teddyProp = buildTeddy(1.15); teddyProp.visible = false; world.add(teddyProp);
 /* carried items shown in front of the camera */
 scene.add(camera);
+/* flashlight upgrade: a warm beam from the player's view */
+const flashlight = new THREE.SpotLight(0xffe6bb, 0, 17, .62, .55, 1.2);
+flashlight.position.set(.12, -.08, .05);
+flashlight.target.position.set(0, -.12, -7);
+camera.add(flashlight, flashlight.target);
+function refreshFlashlight() { flashlight.intensity = save.upgrades.flash * 26; }
 const carryTray = buildTray(.85); carryTray.position.set(.34, -.36, -.72); carryTray.rotation.x = .18;
 carryTray.visible = false; camera.add(carryTray);
 const carryTeddy = buildTeddy(.8); carryTeddy.position.set(.36, -.42, -.7); carryTeddy.rotation.y = -.3;
@@ -2469,9 +2737,9 @@ function fnTask(fn: () => void) { return () => { fn(); return true; }; }
 
 function spawnGuest() {
   const def = roster[guestCounter];
-  const isMonster = guestCounter === monsterIdx;
+  const profile = rosterProfiles[guestCounter];
   guestCounter++;
-  const g = buildGuest(def, isMonster);
+  const g = buildGuest(def, profile);
   activeGuest = g;
   g.state = 'arriving';
   g.group.position.set(0, 0, 13.25);
@@ -2511,9 +2779,10 @@ function guestToRoom(g: Guest, room: number) {
         monsterCheckedIn = true;
         schedule(2.6, () => {
           if (nightEnded) return;
-          flickerT = 2.2; sfx.spooky();
-          setObjective('⚠️ Something feels very wrong…');
-          schedule(2.3, () => loseNight());
+          flickerT = g.profile.boss ? 3.4 : 2.2; sfx.spooky();
+          if (g.profile.boss) { tone(65, 2.6, 'sawtooth', .09, 0, 49); noiseBurst(.7, .1, 300); }
+          setObjective(g.profile.boss ? '👹 That was the BOSS monster…' : '⚠️ Something feels very wrong…');
+          schedule(g.profile.boss ? 3.2 : 2.3, () => loseNight());
         });
       }
     }),
@@ -2545,12 +2814,18 @@ function updateGuest(g: Guest, dt: number, t: number) {
     g.body.position.y = Math.abs(Math.cos(g.walkPhase)) * .055;
     g.body.rotation.z = s * .035;
     g.head.rotation.set(.06, 0, 0);
-  } else if (g.isMonster && g.state === 'atDesk') {
-    /* the tell: far too still, head tilted, never blinks */
+  } else if (g.state === 'atDesk' && (g.profile.tell === 'still' || g.profile.tell === 'all')) {
+    /* the tell: far too still (a tired normal guest can do this too) */
     g.legL.rotation.x = g.legR.rotation.x = 0;
     g.armL.rotation.x = g.armR.rotation.x = 0;
     g.body.position.y = 0; g.body.rotation.z = 0;
-    g.head.rotation.set(.1, 0, .17);
+    g.head.rotation.set(.1, 0, g.profile.tell === 'all' ? .17 : .05);
+  } else if (g.takingTray > 0) {
+    /* reaching out to take the room-service tray */
+    g.takingTray -= dt;
+    g.armL.rotation.x = -1.15; g.armR.rotation.x = -1.15;
+    g.body.position.y = Math.sin(g.idleT * 2.1) * .014;
+    g.head.rotation.set(.14, 0, 0);
   } else {
     const bob = Math.sin(g.idleT * 2.1) * .018;
     g.body.position.y = bob;
@@ -2561,10 +2836,10 @@ function updateGuest(g: Guest, dt: number, t: number) {
     g.head.rotation.set(
       talking ? Math.sin(t * 9) * .045 : Math.sin(g.idleT * .8) * .05,
       talking ? 0 : Math.sin(g.idleT * .55) * .38,
-      Math.sin(g.idleT * 1.1) * .04);
+      (g.profile.tell === 'tilt' && g.state === 'atDesk' ? .19 : 0) + Math.sin(g.idleT * 1.1) * .04);
   }
-  /* blinking (the monster never does) + talking mouth */
-  if (!g.isMonster) {
+  /* blinking (a no-blink tell never does) + talking mouth */
+  if (g.profile.tell !== 'noblink' && g.profile.tell !== 'all') {
     g.blinkT -= dt;
     const blink = g.blinkT < 0 ? (g.blinkT < -.13 ? (g.blinkT = 1.6 + Math.random() * 2.6, 1) : .12) : 1;
     if (!g.shadowOn) { g.eyeL.scale.y = 1.25 * blink; g.eyeR.scale.y = 1.25 * blink; }
@@ -2573,10 +2848,10 @@ function updateGuest(g: Guest, dt: number, t: number) {
 }
 
 /* ---------------- dialogue + ID ---------------- */
-function guestLines(g: Guest) { return g.isMonster ? MONSTER_LINES : g.def; }
+function guestLines(g: Guest) { return g.profile.lines; }
 function dlgDisplayName(g: Guest) {
-  if (g.asked.has('name')) return g.isMonster ? 'Mr. Smith (?)' : g.def.name;
-  if (g.seenId) return g.isMonster ? 'Count Nobody (?)' : g.def.name;
+  if (g.asked.has('name')) return g.profile.claimedName + (g.isMonster && currentNight <= 1 ? ' (?)' : '');
+  if (g.seenId) return g.profile.idName.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
   return 'Guest';
 }
 function openDialogue(g: Guest) {
@@ -2609,11 +2884,14 @@ function askQuestion(q: string) {
   if (q === 'id') { g.seenId = true; dlgNameEl.textContent = dlgDisplayName(g); showIdCard(g); }
 }
 function showIdCard(g: Guest) {
-  drawPortrait($('idPhoto') as HTMLCanvasElement, g.def, g.isMonster);
-  $('idName').textContent = g.isMonster ? 'COUNT NOBODY' : g.def.name.toUpperCase();
-  $('idFrom').textContent = g.isMonster ? '???' : g.def.from;
-  $('idBorn').textContent = g.isMonster ? '1824' : g.def.born;
-  $('idExpires').textContent = g.isMonster ? '1924 ⚠️' : '2029';
+  const prof = g.profile;
+  drawPortrait($('idPhoto') as HTMLCanvasElement, g.def,
+    prof.idPhoto === 'shadow' ? true : prof.idPhoto === 'normal' ? false : prof.idPhoto);
+  $('idName').textContent = prof.idName;
+  $('idFrom').textContent = prof.idFrom;
+  $('idBorn').textContent = prof.idBorn;
+  $('idExpires').textContent = prof.idExpires;
+  $('idNote').textContent = prof.idNote;
   idCardEl.classList.remove('hidden');
   sfx.pickup();
 }
@@ -2641,7 +2919,7 @@ function decideGuest(giveKey: boolean) {
     ($(id) as HTMLButtonElement).disabled = true;
   document.querySelectorAll('.qbtn[data-q]').forEach(b => (b as HTMLButtonElement).disabled = true);
   removeInteract(g.talk); g.talk = null;
-  addMinutes(28);
+  addMinutes(Math.max(16, 30 - currentNight * 2));
   if (giveKey) {
     const room = [101, 102, 103, 104, 105, 106].find(n => !occupiedRooms.has(n)) ?? 101;
     g.room = room; occupiedRooms.add(room);
@@ -2658,9 +2936,14 @@ function decideGuest(giveKey: boolean) {
   } else {
     guestsTurnedAway++;
     if (g.isMonster) {
-      monsterCaught = true;
+      monstersCaught++;
+      if (g.profile.boss) bossCaught = true;
       sfx.success();
-      schedule(.9, () => earn(50, 'You turned the MONSTER away! 🎉'));
+      const bonus = g.profile.boss ? 150 : 50 + (currentNight - 1) * 10;
+      const left = monstersExpected - monstersCaught;
+      schedule(.9, () => earn(bonus,
+        g.profile.boss ? 'You turned away the BOSS MONSTER! 👹🎉'
+          : left > 0 ? `Monster turned away! ${left} still to find…` : 'You turned the MONSTER away! 🎉'));
     } else {
       sfx.fail();
       schedule(.9, () => earn(-10, `${g.def.name.split(' ')[0]} was a real guest!`));
@@ -2700,7 +2983,7 @@ function finishJob(job: Job, tip: number, msg: string) {
   cleanupJob(job);
   if (activeJob === job) activeJob = null;
   jobsDone++;
-  addMinutes(30);
+  addMinutes(Math.max(18, 32 - currentNight * 2));
   sfx.jingle();
   earn(tip, msg);
   refreshObjective();
@@ -2709,8 +2992,9 @@ function finishJob(job: Job, tip: number, msg: string) {
 function startJob(type: string) {
   const job = newJob(type);
   activeJob = job;
+  if (type === 'service' && occupiedRooms.size === 0) type = 'cleaning';
   if (type === 'service') {
-    job.room = [...occupiedRooms][0] ?? 104;
+    job.room = [...occupiedRooms][Math.floor(Math.random() * occupiedRooms.size)];
     job.stage = 'pickup';
     job.objective = '🍽️ Room service: pick up the tray at the desk';
     trayProp.visible = true;
@@ -2727,15 +3011,59 @@ function startJob(type: string) {
       job.objective = `🍽️ Deliver the tray to room ${job.room}`;
       jobInteract(job, door.sx * 1.45, door.dz, () => `🍽️ Tap / E — knock & deliver to ${job.room}`, () => {
         if (job.stage !== 'deliver') return;
-        job.stage = 'done';
+        job.stage = 'handing';
+        removeMarker(job.marker); job.marker = null;
         sfx.knock();
-        const wasOpen = door.open;
-        schedule(.65, () => {
+        job.objective = `🍽️ Knocking on room ${job.room}…`;
+        refreshObjective();
+        const knockOpen = () => {
+          const guest = guests.find(x => x.room === job.room);
+          /* guest still walking to their room? wait for them — never
+             knock into an empty doorway */
+          if (guest && guest.state === 'toRoom') { schedule(1.2, knockOpen); return; }
+          /* the guest opens their own door and comes to take the tray */
           setDoor(door, true);
-          setCarrying(null);
-          toast(`😋 “Thank you! Smells amazing!” — room ${job.room}`);
-          schedule(1.1, () => { if (!wasOpen) setDoor(door, false); finishJob(job, 16, 'Room service done!'); });
-        });
+          if (!guest) {  // fallback: nobody home, leave it and close up
+            setCarrying(null);
+            toast(`🍽️ Left the tray inside room ${job.room}.`);
+            schedule(1.0, () => { setDoor(door, false); finishJob(job, 16, 'Room service done!'); });
+            return;
+          }
+          guest.state = 'takingFood';
+          guest.tasks.push(
+            moveTask(guest, [[door.sx * 3.3, door.dz]], 1.15),
+            fnTask(() => {
+              guest.targetYaw = door.sx > 0 ? -Math.PI / 2 : Math.PI / 2;  // face the player
+              guest.takingTray = 1.5;
+              schedule(.55, () => {
+                /* tray leaves the player's hands, guest holds it */
+                setCarrying(null);
+                const held = buildTray(.92);
+                held.position.set(0, .98, .46);
+                guest.body.add(held);
+                guest.heldTray = held;
+                sfx.pickup();
+                toast(`😋 ${guest.def.name.split(' ')[0]}: “${guest.profile.serviceLine}”`, false, 3400);
+              });
+            }),
+            waitTask(1.7),
+            moveTask(guest, [[door.sx * 4.7, door.dz]], 1.1),
+            fnTask(() => {
+              guest.targetYaw = door.sx > 0 ? -Math.PI / 2 : Math.PI / 2;
+              guest.state = 'inRoom';
+              /* guest closes their own door (unless the player is in the doorway) */
+              const closeIt = () => {
+                if (Math.abs(player.x - door.sx * 2.4) < .8 && Math.abs(player.z - door.dz) < .9) {
+                  schedule(.7, closeIt); return;
+                }
+                setDoor(door, false);
+                schedule(.55, () => finishJob(job, 16, 'Room service done!'));
+              };
+              closeIt();
+            }),
+          );
+        };
+        schedule(.8, knockOpen);
       });
       refreshObjective();
     });
@@ -2830,7 +3158,7 @@ function startJob(type: string) {
   }
   refreshObjective();
   /* the next guest rings the bell while you're busy (calls you back) */
-  schedule(22, () => {
+  schedule(Math.max(14, 26 - currentNight * 2), () => {
     if (nightEnded || !activeJob || activeGuest && !activeGuest.resolved) return;
     if (eventQueue[0] === 'guest') {
       eventQueue.shift();
@@ -2866,7 +3194,7 @@ function tryAdvance() {
   }
   const next = eventQueue.shift()!;
   if (next === 'guest') {
-    schedule(2.4, () => { if (!nightEnded && (!activeGuest || activeGuest.resolved)) spawnGuest(); });
+    schedule(Math.max(1.2, 3 - currentNight * .3), () => { if (!nightEnded && (!activeGuest || activeGuest.resolved)) spawnGuest(); });
     setObjective('🌙 Quiet for now… wait for the bell');
   } else {
     const type = jobQueue.shift() ?? 'service';
@@ -2882,9 +3210,14 @@ function resetNight() {
   if (activeJob) { cleanupJob(activeJob); activeJob = null; }
   for (const m of [...markers]) removeMarker(m);
   occupiedRooms.clear();
-  money = 0; tipsEarned = 0; guestsServed = 0; guestsTurnedAway = 0; jobsDone = 0;
-  monsterCaught = false; monsterCheckedIn = false;
-  guestCounter = 0; eventQueue = []; jobQueue = []; roster = [];
+  tipsEarned = 0; guestsServed = 0; guestsTurnedAway = 0; jobsDone = 0;
+  monstersCaught = 0; bossCaught = false; monsterCheckedIn = false;
+  guestCounter = 0; eventQueue = []; jobQueue = []; roster = []; rosterProfiles = [];
+  monsterIndices = new Set();
+  cleanupPhoneEvent();
+  elevatorOpenT = 0;
+  for (const d of elevatorDoors) { d.openAmt = 0; d.group.position.x = d.sx * .55; }
+  if (paintingEyes) paintingEyes.visible = false;
   nightActive = false; nightEnded = false; winT = -1; loseT = -1; flickerT = 0;
   gameMinutes = 22 * 60; lastHudMinute = -1;
   updateClock(); updateHudClock(); updateMoney();
@@ -2893,6 +3226,7 @@ function resetNight() {
   idCardEl.classList.add('hidden');
   if (camOpen) closeCameras();
   endEl.classList.add('hidden');
+  $('shopScreen').classList.add('hidden');
   fadeEl.classList.add('hidden'); fadeEl.style.opacity = '0';
   progressWrapEl.classList.add('hidden');
   for (const door of doors) { door.open = false; door.target = 0; door.angle = 0; door.hinge.rotation.y = 0; }
@@ -2901,16 +3235,44 @@ function resetNight() {
   player.x = 0; player.z = 4.92; player.yaw = Math.PI; player.pitch = -0.04;
   player.vx = 0; player.vz = 0;
 }
-function startNight() {
+function startNight(night: number = currentNight) {
+  currentNight = Math.max(1, night);
+  money = bankAtNightStart;
   resetNight();
+  money = bankAtNightStart;
+  updateMoney();
+  refreshFlashlight();
   nightActive = true;
-  roster = shuffle(GUEST_DEFS).slice(0, 6);
-  monsterIdx = Math.floor(Math.random() * roster.length);
-  jobQueue = ['service', 'cleaning', 'lost', 'fixing'];
-  eventQueue = ['guest', 'job', 'guest', 'job', 'guest', 'job', 'guest', 'job', 'guest', 'guest'];
+  const guestCount = Math.min(8, 5 + currentNight);
+  monstersExpected = currentNight >= 3 ? 2 : 1;
+  const bossNight = currentNight % 3 === 0;
+  roster = shuffle(GUEST_DEFS).slice(0, guestCount);
+  const idxPool = shuffle(roster.map((_, i) => i));
+  monsterIndices = new Set(idxPool.slice(0, monstersExpected));
+  monsterIdx = [...monsterIndices][0] ?? 0;
+  const bossIdx = bossNight ? [...monsterIndices].sort((a, b) => b - a)[0] : -1;
+  rosterProfiles = roster.map((def, i) =>
+    makeProfile(def, monsterIndices.has(i), i === bossIdx, currentNight));
+  const jobTypes = shuffle(['service', 'cleaning', 'lost', 'fixing']);
+  const jobCount = Math.min(4, guestCount - 2);
+  jobQueue = Array.from({ length: jobCount }, (_, i) => jobTypes[i % jobTypes.length]);
+  eventQueue = [];
+  let jobsLeft = jobCount;
+  for (let i = 0; i < guestCount; i++) {
+    eventQueue.push('guest');
+    if (jobsLeft > 0 && i < guestCount - 1) { eventQueue.push('job'); jobsLeft--; }
+  }
   startAmbient();
-  toast('🌙 Night 1 — survive until 6 AM!', false, 3400);
-  setObjective('🛎️ You are on the night desk. Wait for the bell…');
+  const report = monstersExpected === 1
+    ? 'Reports say 1 monster is coming tonight!'
+    : `Reports say ${monstersExpected} monsters are coming tonight!`;
+  toast(`🌙 Night ${currentNight} — ${report}${bossNight ? ' 👹 And one is a BOSS…' : ''}`, false, 4200);
+  setObjective(`🛎️ Night ${currentNight}: find ${monstersExpected} monster${monstersExpected > 1 ? 's' : ''}. Wait for the bell…`);
+  /* weird events sprinkled through the night */
+  const weird = shuffle(['flicker', 'elevator', 'phone', 'knock', 'eyes']);
+  const weirdCount = Math.min(4, 1 + currentNight);
+  for (let i = 0; i < weirdCount; i++)
+    schedule(38 + i * 52 + Math.random() * 22, () => weirdEvent(weird[i % weird.length]));
   schedule(2.2, () => tryAdvance());
 }
 function endStatsHtml() {
@@ -2919,7 +3281,9 @@ function endStatsHtml() {
     ['🔑 Guests checked in', String(guestsServed)],
     ['🚪 Guests turned away', String(guestsTurnedAway)],
     ['🧹 Jobs done', String(jobsDone)],
-    ['👹 Monster caught', monsterCaught ? 'YES! 🎉' : 'No'],
+    ['🌙 Night', String(currentNight)],
+    ['👹 Monsters caught', `${monstersCaught} / ${monstersExpected}${bossCaught ? ' (boss!)' : ''}`],
+    ['🏆 Best night', String(Math.max(save.bestNight, currentNight))],
   ].map(([k, v]) => `<div><span>${k}</span><span>${v}</span></div>`).join('');
 }
 function winSequence() {
@@ -2928,8 +3292,10 @@ function winSequence() {
   setObjective('🌅 The sun is coming up…');
   sfx.chime();
 }
+let lastWin = false;
 function showEnd(win: boolean) {
   nightEnded = true;
+  lastWin = win;
   closeDialogue();
   if (camOpen) closeCameras();
   idCardEl.classList.add('hidden');
@@ -2937,12 +3303,23 @@ function showEnd(win: boolean) {
   $('endEmoji').textContent = win ? '🌅' : '🌑';
   $('endTitle').textContent = win ? 'You survived the night!' : 'The monster got in!';
   $('endLine').textContent = win
-    ? (monsterCaught
-      ? '6 AM! The sun is up, the real guests are sleeping happily, and the monster never got a room. Best night-desk worker ever!'
+    ? (monstersCaught >= monstersExpected
+      ? `6 AM! Night ${currentNight} survived — the real guests are sleeping happily and no monster got a room. Spend your tips, then Night ${currentNight + 1} gets trickier…`
       : '6 AM! You made it to morning.')
-    : 'You gave the monster a room key… and now something is scratching behind that door. Check the ID and cameras next time!';
+    : 'You gave a monster a room key… and now something is scratching behind that door. Remember: one odd thing is not proof — look for 2 clues!';
   $('endStats').innerHTML = endStatsHtml();
-  $('againBtn').textContent = win ? '▶ PLAY AGAIN' : '↻ TRY AGAIN';
+  $('againBtn').textContent = win ? '🛒 UPGRADES & NEXT NIGHT' : '↻ TRY AGAIN';
+  if (win) {
+    save.bestNight = Math.max(save.bestNight, currentNight);
+    pendingNextNight = currentNight + 1;
+    save.nextNight = pendingNextNight;
+    save.money = money;
+    bankAtNightStart = money;
+  } else {
+    save.nextNight = currentNight;
+    save.money = bankAtNightStart;
+  }
+  saveGame();
   endEl.classList.remove('hidden');
   setObjective('');
   if (win) sfx.success(); else sfx.fail();
@@ -2952,10 +3329,148 @@ function loseNight() {
   loseT = 0;
   showEnd(false);
 }
-$('againBtn').addEventListener('click', () => { endEl.classList.add('hidden'); playing = true; show(null); startNight(); });
+$('againBtn').addEventListener('click', () => {
+  endEl.classList.add('hidden');
+  if (lastWin) { openShop(); return; }
+  money = bankAtNightStart; updateMoney();
+  playing = true; show(null); startNight(currentNight);
+});
 $('endMenuBtn').addEventListener('click', () => {
   playing = false; keys.clear(); resetNight(); show(homeEl);
 });
+
+
+/* ---------------- upgrade shop (between nights) ---------------- */
+const UPGRADES: { id: UpgradeId; icon: string; name: string; desc: string; prices: number[] }[] = [
+  { id: 'cam', icon: '📹', name: 'Better Cameras', desc: 'Monsters show up clearer and darker on the security feeds.', prices: [80, 160, 280] },
+  { id: 'flash', icon: '🔦', name: 'Flashlight', desc: 'A bright beam lights up dark corners of the hotel.', prices: [60, 130] },
+  { id: 'shoes', icon: '👟', name: 'Comfy Shoes', desc: 'Walk faster between the desk, jobs and guests.', prices: [70, 150] },
+  { id: 'tipjar', icon: '🫙', name: 'Tip Jar', desc: 'Guests tip 25% more for rooms, jobs and monster-catching.', prices: [90, 190] },
+];
+function renderShop() {
+  updateMoney();
+  $('shopLine').textContent =
+    `Night ${currentNight} survived! Spend your tips, then face Night ${pendingNextNight}` +
+    (pendingNextNight % 3 === 0 ? ' — a BOSS monster is coming…' : '.');
+  $('shopNextBtn').textContent = `🌙 START NIGHT ${pendingNextNight}`;
+  $('shopItems').innerHTML = UPGRADES.map(u => {
+    const lvl = save.upgrades[u.id];
+    const maxed = lvl >= u.prices.length;
+    const price = maxed ? 0 : u.prices[lvl];
+    const pips = u.prices.map((_, i) => i < lvl ? '●' : '○').join(' ');
+    return `<div class="shop-item"><h3>${u.icon} ${u.name}</h3><p>${u.desc}</p>` +
+      `<div class="pips">${pips}</div>` +
+      `<button class="shop-buy" data-upgrade="${u.id}" ${maxed || money < price ? 'disabled' : ''}>` +
+      `${maxed ? 'MAXED OUT ✨' : `BUY — $${price}`}</button></div>`;
+  }).join('');
+  document.querySelectorAll('.shop-buy').forEach(b =>
+    b.addEventListener('click', () => buyUpgrade((b as HTMLElement).dataset.upgrade as UpgradeId)));
+}
+function buyUpgrade(id: UpgradeId) {
+  const u = UPGRADES.find(x => x.id === id)!;
+  const lvl = save.upgrades[id];
+  if (lvl >= u.prices.length || money < u.prices[lvl]) { sfx.fail(); return; }
+  money -= u.prices[lvl];
+  save.upgrades[id]++;
+  save.money = money;
+  bankAtNightStart = money;
+  saveGame();
+  refreshFlashlight();
+  sfx.success();
+  toast(`${u.icon} ${u.name} level ${save.upgrades[id]}!`);
+  renderShop();
+}
+function openShop() {
+  renderShop();
+  $('shopScreen').classList.remove('hidden');
+}
+$('shopNextBtn').addEventListener('click', () => {
+  $('shopScreen').classList.add('hidden');
+  bankAtNightStart = money;
+  playing = true; show(null);
+  startNight(pendingNextNight);
+});
+$('shopMenuBtn').addEventListener('click', () => {
+  $('shopScreen').classList.add('hidden');
+  playing = false; keys.clear(); resetNight(); show(homeEl);
+});
+
+/* ---------------- weird events (atmosphere, never unfair) ---------------- */
+let paintingEyes: THREE.Group | null = null;
+{
+  paintingEyes = new THREE.Group();
+  for (const dz of [-.13, .13]) {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(.032, 12, 10),
+      std({ color: 0xffd23f, emissive: 0xffb800, emissiveIntensity: 2.6 }));
+    eye.position.set(-2.13, 2.14, -10 + dz);
+    paintingEyes.add(eye);
+  }
+  paintingEyes.visible = false;
+  world.add(paintingEyes);
+}
+interface PhoneEvent { room: number; marker: Marker; interact: Interactable; token: number }
+let phoneEvent: PhoneEvent | null = null;
+let phoneToken = 0;
+function cleanupPhoneEvent() {
+  if (!phoneEvent) return;
+  removeMarker(phoneEvent.marker);
+  removeInteract(phoneEvent.interact);
+  phoneEvent = null;
+}
+function phoneRing() {
+  tone(1244, .16, 'sine', .07); tone(1244, .16, 'sine', .07, .22);
+  tone(1244, .16, 'sine', .07, .62); tone(1244, .16, 'sine', .07, .84);
+}
+function weirdEvent(type: string) {
+  if (!nightActive || nightEnded || !playing) return;
+  const busy = uiBlocked() || (activeGuest && activeGuest.state === 'atDesk' && !activeGuest.resolved);
+  if (busy) { schedule(18, () => weirdEvent(type)); return; }
+  if (type === 'flicker') {
+    flickerT = Math.max(flickerT, 1.5);
+    noiseBurst(.25, .05, 2600);
+    toast('💡 The lights flicker… did something just move?', false, 3000);
+  } else if (type === 'elevator') {
+    tone(1568, .5, 'sine', .1); tone(1175, .7, 'sine', .09, .32);
+    elevatorOpenT = 5.5;
+    toast('🛎️ The elevator dinged and opened… but nobody got out.', false, 3600);
+  } else if (type === 'knock') {
+    sfx.knock();
+    schedule(.9, () => sfx.knock());
+    toast('👂 Knock knock… that came from inside the wall.', false, 3400);
+  } else if (type === 'eyes') {
+    if (paintingEyes) paintingEyes.visible = true;
+    sfx.spooky();
+    toast('👀 Did that hallway painting just blink?', false, 3400);
+    schedule(13, () => { if (paintingEyes) paintingEyes.visible = false; });
+  } else if (type === 'phone') {
+    if (phoneEvent) return;
+    const empty = [101, 102, 103, 104, 105, 106].filter(n => !occupiedRooms.has(n));
+    if (!empty.length) return;
+    const room = empty[Math.floor(Math.random() * empty.length)];
+    const door = doorByNum(room);
+    phoneRing();
+    schedule(1.6, () => { if (phoneEvent) phoneRing(); });
+    toast(`☎️ A phone is ringing in empty room ${room}…`, false, 3800);
+    const marker = makeMarker(door.sx * 1.45, 1.8, door.dz, '☎️', 0x6ec6ff);
+    const token = ++phoneToken;
+    const interact = addInteract(door.sx * 1.45, door.dz, 2.4,
+      () => `☎️ Tap / E — answer the phone in ${room}`, () => {
+        if (!phoneEvent || phoneEvent.token !== token) return;
+        cleanupPhoneEvent();
+        tone(392, 1.1, 'sine', .05, 0, 330);
+        const whispers = [
+          '“…check the cameras twice tonight…”',
+          '“…one of them never blinks…”',
+          '“…the ID never lies. Well. Almost never…”',
+          '“…thank you for answering. Most people do not…”',
+        ];
+        toast(`☎️ A whisper: ${whispers[Math.floor(Math.random() * whispers.length)]}`, false, 4200);
+        schedule(1.2, () => earn(10, 'Brave phone-answering bonus!'));
+      }, 1.3);
+    phoneEvent = { room, marker, interact, token };
+    schedule(55, () => { if (phoneEvent && phoneEvent.token === token) cleanupPhoneEvent(); });
+  }
+}
 
 /* ---------------- per-frame gameplay update ---------------- */
 function updateGame(dt: number, t: number) {
@@ -2996,6 +3511,18 @@ function updateGame(dt: number, t: number) {
       }
     }
   }
+  /* empty elevator opens/closes by itself */
+  if (elevatorOpenT > 0) elevatorOpenT -= dt;
+  for (const d of elevatorDoors) {
+    const target = elevatorOpenT > 0 ? 1 : 0;
+    d.openAmt += (target - d.openAmt) * Math.min(1, dt * 2.4);
+    d.group.position.x = d.sx * (.55 + d.openAmt * .94);
+  }
+  /* painting eyes follow the player */
+  if (paintingEyes && paintingEyes.visible)
+    paintingEyes.position.z = THREE.MathUtils.clamp((player.z + 10) * .03, -.16, .16);
+  /* TVs glow with a gentle broadcast flicker */
+  for (const m of tvMats) m.emissiveIntensity = .72 + Math.sin(t * 13.7) * .05 + Math.random() * .04;
   /* footsteps */
   const speed = Math.hypot(player.vx, player.vz);
   const stepIdx = Math.floor(player.bob / Math.PI);
@@ -3037,17 +3564,25 @@ function updateGame(dt: number, t: number) {
     prompt: nearest ? nearest.label() : null,
     bellRings, gameMinutes, clock: fmtClock(gameMinutes),
     nightActive, nightEnded, money, tipsEarned, guestsServed, guestsTurnedAway, jobsDone,
-    monsterCaught, monsterCheckedIn, carrying,
+    currentNight, monstersExpected, monstersCaught, bossCaught, monsterCheckedIn, carrying,
+    save: JSON.parse(JSON.stringify(save)), bankAtNightStart,
+    shopOpen: !$('shopScreen').classList.contains('hidden'),
+    elevatorOpen: elevatorDoors[0]?.openAmt ?? 0,
+    phoneRoom: phoneEvent?.room ?? null,
     objective: objectiveEl.textContent,
-    roster: roster.map(r => r.name), monsterIdx, guestCounter,
+    roster: roster.map(r => r.name), monsterIdx, monsterIndices: [...monsterIndices], guestCounter,
+    profiles: rosterProfiles.map(pr => ({ monster: pr.isMonster, boss: pr.boss, clues: pr.clues, odd: pr.odd, tell: pr.tell, camClue: pr.camClue, camFeed: pr.camFeed })),
     queue: [...eventQueue],
     guest: activeGuest ? {
       name: activeGuest.def.name, isMonster: activeGuest.isMonster,
       state: activeGuest.state, resolved: activeGuest.resolved, room: activeGuest.room,
       x: +activeGuest.group.position.x.toFixed(2), z: +activeGuest.group.position.z.toFixed(2),
       asked: [...activeGuest.asked], seenId: activeGuest.seenId, shadowOn: activeGuest.shadowOn,
+      clues: activeGuest.profile.clues, odd: activeGuest.profile.odd, boss: activeGuest.profile.boss, heldTray: !!activeGuest.heldTray,
     } : null,
     guestsInWorld: guests.filter(g => g.group.visible).length,
+    anyHeldTray: guests.some(g => g.heldTray),
+    guestStates: guests.map(g => ({ name: g.def.name, state: g.state, room: g.room, heldTray: !!g.heldTray })),
     job: activeJob ? { type: activeJob.type, stage: activeJob.stage, room: activeJob.room, spotsLeft: activeJob.spotsLeft, objective: activeJob.objective, marker: activeJob.marker ? { x: activeJob.marker.group.position.x, z: activeJob.marker.group.position.z } : null } : null,
     dialogueOpen: !dialogueEl.classList.contains('hidden'),
     dlgName: dlgNameEl.textContent, dlgLine: dlgLineEl.textContent,
@@ -3069,8 +3604,15 @@ function updateGame(dt: number, t: number) {
   interact: () => tryInteract(),
   collideAt: (x: number, z: number) => collide(x, z),
   setTime: (mins: number) => { gameMinutes = mins; updateClock(); lastHudMinute = -1; updateHudClock(); },
-  startNight: () => { playing = true; show(null); startNight(); },
-  setMonster: (idx: number) => { monsterIdx = idx; },
+  startNight: (night?: number) => { playing = true; show(null); startNight(night ?? currentNight); },
+  setMonster: (idx: number) => {
+    monsterIndices = new Set([idx]); monsterIdx = idx; monstersExpected = 1;
+    rosterProfiles = roster.map((def, i) => makeProfile(def, i === idx, false, currentNight));
+  },
+  openShop: () => openShop(),
+  buyUpgrade: (id: UpgradeId) => buyUpgrade(id),
+  forceEvent: (type: string) => weirdEvent(type),
+  setMoney: (m: number) => { money = m; bankAtNightStart = m; save.money = m; saveGame(); updateMoney(); },
   setTimeMul: (m: number) => { timeMul = m; },
   guestArriveNow: () => {
     const g = activeGuest; if (!g) return;
@@ -3088,4 +3630,42 @@ function updateGame(dt: number, t: number) {
   forceJob: (type: string) => { if (activeJob) { cleanupJob(activeJob); activeJob = null; } startJob(type); },
   skipWalk: () => { for (const g of guests) { g.tasks = []; } },
   showEnd: (win: boolean) => showEnd(win),
+  debugBoxes: () => {
+    const out: unknown[] = [];
+    world.updateMatrixWorld(true);
+    world.traverse(o => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh || !mesh.visible) return;
+      if ((mesh as THREE.InstancedMesh).isInstancedMesh) {
+        const im = mesh as THREE.InstancedMesh, m4 = new THREE.Matrix4(),
+          pos = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
+        for (let i = 0; i < im.count; i++) {
+          im.getMatrixAt(i, m4); m4.decompose(pos, q, sc);
+          const wp = pos.clone().applyMatrix4(mesh.matrixWorld);
+          if (Math.abs(wp.x) < 2.3 && wp.z < .5 && wp.z > -15.5 && wp.y > .15 && wp.y < 1.6 &&
+              (sc.x > .5 || sc.z > .5) && sc.y > .35) {
+            const m = mesh.material as THREE.MeshStandardMaterial;
+            out.push({ inst: i, c: [+wp.x.toFixed(2), +wp.y.toFixed(2), +wp.z.toFixed(2)],
+              size: [+sc.x.toFixed(2), +sc.y.toFixed(2), +sc.z.toFixed(2)],
+              geo: mesh.geometry.type, mat: m.name || (m.color ? '#' + m.color.getHexString() : '?') });
+          }
+        }
+        return;
+      }
+      const bb = new THREE.Box3().setFromObject(mesh);
+      const size = new THREE.Vector3(); bb.getSize(size);
+      const c = new THREE.Vector3(); bb.getCenter(c);
+      /* anything big standing in the hallway walkway */
+      if (Math.abs(c.x) < 2.3 && c.z < .5 && c.z > -15.5 && c.y > .15 && c.y < 1.6 &&
+          (size.x > .8 || size.z > .8) && size.y > .4) {
+        const m = mesh.material as THREE.MeshStandardMaterial;
+        out.push({ c: [+c.x.toFixed(2), +c.y.toFixed(2), +c.z.toFixed(2)],
+          size: [+size.x.toFixed(2), +size.y.toFixed(2), +size.z.toFixed(2)],
+          geo: mesh.geometry.type, mat: m.name || (m.color ? '#' + m.color.getHexString() : '?'),
+          instanced: !!(mesh as THREE.InstancedMesh).isInstancedMesh,
+          count: (mesh as THREE.InstancedMesh).count ?? 1 });
+      }
+    });
+    return out;
+  },
 };
