@@ -5,6 +5,19 @@ worker: guests check in, you do jobs around the hotel, and not everyone
 is a monster — you have to find the monster hiding among the normal
 guests.
 
+**Phase 3 — harder nights:** Night 1 is the intro. Beat a night to
+unlock the next (Night 2, 3, and beyond; progress, money and upgrades
+save in your browser). Later monsters are much harder to spot — one
+subtle wrong detail on the ID, one odd answer, one behaviour tell, a
+faint shadow on one camera feed — and normal guests can have one
+odd-but-innocent trait, so one clue is never proof: look for 2+ clues
+across answers, ID, behaviour and cameras. From Night 3 two monsters
+check in (the night report tells you how many to expect), and every
+third night a boss monster tries its luck. Between nights, spend tips
+on upgrades (better cameras, flashlight, comfy shoes, tip jar).
+Weird things happen between guests: lights flicker, the elevator opens
+empty, a phone rings in an empty room…
+
 **Phase 2 — Night 1 (playable start to finish):** you work the desk
 from 10 PM to 6 AM in a grand first-person hotel (big lobby, front desk
 with a working bell and security monitor, working wall clock, key rack,

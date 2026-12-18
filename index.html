@@ -30,9 +30,9 @@
       <ul>
         <li>🛎️ You work the <b>night desk</b> from 10 PM to 6 AM.</li>
         <li>🧳 Guests ring the bell. Ask them questions and check their <b>ID</b>.</li>
-        <li>📹 One guest is a <b>monster in disguise</b> — it looks different on the <b>security cameras</b>!</li>
-        <li>🔑 Give real guests a key. <b>Turn the monster away!</b></li>
-        <li>🧹 Do jobs between guests for tips — and survive until 6 AM.</li>
+        <li>📹 Monsters hide among the guests. Later nights get trickier — one odd thing is <b>not proof</b>. Look for <b>2 clues</b>: answers, ID, behaviour and the <b>security cameras</b>.</li>
+        <li>🔑 Give real guests a key. <b>Turn every monster away!</b> The night report tells you how many to expect.</li>
+        <li>🧹 Do jobs between guests for tips, survive until 6 AM, then spend tips on <b>upgrades</b>.</li>
       </ul>
       <p class="controls-line">🕹️ Joystick to walk &nbsp;•&nbsp; Drag to look around<br/>👆 Tap doors and the desk bell to use them<br/>⌨️ WASD + mouse drag on a computer &nbsp;•&nbsp; E to interact</p>
       <button id="howClose" class="btn btn-play">GOT IT!</button>
@@ -51,7 +51,7 @@
   <div id="hud" class="hidden">
     <button id="menuBtn">‹ Menu</button>
     <button id="muteBtn" aria-label="Sound on or off">🔊</button>
-    <div id="stats"><span id="clockHud">🕙 10:00 PM</span><span id="moneyHud">💵 $0</span></div>
+    <div id="stats"><span id="nightHud">🌙 Night 1</span><span id="clockHud">🕙 10:00 PM</span><span id="moneyHud">💵 $0</span></div>
     <div id="objective" class="hidden"></div>
     <div id="lookHint">🕹️ Joystick to walk • Drag to look • Tap guests, doors &amp; the bell</div>
     <div id="toast" class="hidden"></div>
@@ -95,6 +95,7 @@
           <div><label>EXPIRES</label><span id="idExpires">—</span></div>
         </div>
       </div>
+      <div id="idNote"></div>
       <button id="idCloseBtn">Got it</button>
     </div>
   </section>
@@ -109,6 +110,20 @@
         <button class="cambtn" data-cam="1">2 ENTRANCE</button>
         <button class="cambtn" data-cam="2">3 HALLWAY</button>
         <button id="camCloseBtn">✕ Close</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- UPGRADE SHOP (between nights) -->
+  <section id="shopScreen" class="screen hidden">
+    <div class="card shop-card">
+      <h2>🛒 Night Desk Upgrades</h2>
+      <p id="shopLine">Spend your tips before the next night.</p>
+      <div id="shopMoney">💵 $0</div>
+      <div id="shopItems"></div>
+      <div class="end-buttons">
+        <button id="shopNextBtn" class="btn btn-play">🌙 START NEXT NIGHT</button>
+        <button id="shopMenuBtn" class="btn btn-how">MENU</button>
       </div>
     </div>
   </section>
