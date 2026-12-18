@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Night Desk</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛎️</text></svg>" />
+</head>
+<body>
+<div id="app">
+  <canvas id="game"></canvas>
+
+  <!-- HOME -->
+  <section id="home" class="screen">
+    <div class="home-shade"></div>
+    <h1 class="title"><span>NIGHT</span><span class="title-desk">DESK</span></h1>
+    <p class="tagline">Work the night desk. Find the monster. Survive the night.</p>
+    <div class="home-buttons">
+      <button id="playBtn" class="btn btn-play">🛎️ CLOCK IN</button>
+      <button id="howBtn" class="btn btn-how">HOW TO PLAY</button>
+    </div>
+    <p class="credit">Furniture by Kenney (CC0)</p>
+    <p id="rotateHint" class="rotate-hint">📱 Rotate your phone sideways for the best view</p>
+  </section>
+
+  <!-- HOW TO PLAY -->
+  <section id="how" class="screen hidden">
+    <div class="card">
+      <h2>How to Play</h2>
+      <ul>
+        <li>🛎️ You work the <b>night desk</b> at a very strange hotel.</li>
+        <li>🧳 Guests check in all night — but <b>not everyone is a monster</b>.</li>
+        <li>👀 One of them is. Watch them, check the cameras, and <b>find the monster</b>.</li>
+        <li>🧹 Do your jobs around the hotel too — and whatever you do, survive the night.</li>
+      </ul>
+      <p class="controls-line">🕹️ Joystick to walk &nbsp;•&nbsp; Drag to look around<br/>⌨️ WASD + mouse drag on a computer</p>
+      <button id="howClose" class="btn btn-play">GOT IT!</button>
+    </div>
+  </section>
+
+  <!-- LOADING -->
+  <section id="loading" class="screen hidden">
+    <div class="loading-shade"></div>
+    <h2 class="loading-title">Checking you in…</h2>
+    <div class="bar-wrap"><div id="loadBar"></div></div>
+    <p id="loadText">Loading the hotel… 0%</p>
+  </section>
+
+  <!-- IN GAME UI -->
+  <div id="hud" class="hidden">
+    <button id="menuBtn">‹ Menu</button>
+    <div id="lookHint">🕹️ Joystick to walk • Drag to look</div>
+    <div id="joy"><div id="joyKnob"></div></div>
+  </div>
+</div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
