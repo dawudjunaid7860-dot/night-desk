@@ -5,17 +5,46 @@ worker: guests check in, you do jobs around the hotel, and not everyone
 is a monster — you have to find the monster hiding among the normal
 guests.
 
-**Phase 1:** fun home screen + loading screen + a first-person hotel you
-can walk around (lobby with front desk, hallway, six guest rooms,
-elevator). No gameplay yet — guests, monsters, jobs and cameras are
-Phase 2.
+**Phase 2 — Night 1 (playable start to finish):** you work the desk
+from 10 PM to 6 AM in a grand first-person hotel (big lobby, front desk
+with a working bell and security monitor, working wall clock, key rack,
+chandeliers, balcony, columns, seating, fireplaces, luggage cart,
+hallway, six guest rooms 101–106, elevator). Six cartoon guests arrive
+one at a time and ring the bell. Exactly one is a monster in disguise —
+and which guest it is changes every night.
+
+## How to play
+- **Question every guest.** Tap a guest at the desk (or press E) to talk:
+  ask their name, why they're here, and to see their **ID**. The
+  monster's answers are odd, and its ID photo and details don't match.
+- **Check the security cameras** (monitor on the desk, or the button in
+  the conversation): lobby, entrance and hallway feeds. On camera, the
+  monster shows its true shadowy form with glowing eyes.
+- **Decide:** 🔑 *Give key* checks a guest in (they walk to their room
+  and tip you) — but give the monster a key and the night ends badly.
+  🚪 *Turn away* sends a guest back out: turning the monster away earns
+  a bonus, turning away a real guest costs you.
+- **Do jobs between guests** for tips: room service, cleaning a messy
+  room, lost & found, and fixing the flickering hallway lamp. Follow
+  the glowing marker and the objective line — and when the bell rings,
+  a new guest is waiting at the desk.
+- **Survive until 6 AM** with the monster kept out to win. The HUD clock
+  and the lobby wall clock agree; jobs and guests move the night along.
 
 ## Controls
-- Phone (landscape): virtual joystick to walk, drag to look around.
-- Computer: WASD / arrow keys to walk, mouse drag to look.
+- Phone (landscape): virtual joystick to walk, drag to look around,
+  tap guests, doors, the desk bell and the camera monitor to use them.
+- Computer: WASD / arrow keys to walk, mouse drag to look,
+  click or press **E** to interact, **Esc** closes panels.
+- 🔊 button (top right) mutes the sound. All sound is WebAudio —
+  bell, doors, footsteps, chimes, camera blips, ambient hotel hum.
 
 ## Tech
 Vite + TypeScript + Three.js. Home/loading art generated with AI.
 Furniture: Kenney Furniture Kit (CC0, kenney.nl) in
-`public/assets/kenney/furniture-kit/` with its LICENSE.txt.
-Walls, desk, elevator, doors, lighting and textures are built in code.
+`public/assets/kenney/furniture-kit/` with its LICENSE.txt, scaled to
+real-world sizes and recoloured in code. Everything else — walls,
+desk, bell, clock, curtains, chandeliers, plants, luggage, the guest
+characters, portraits, markers, lighting and all textures — is built
+procedurally in code. Security-camera feeds render the real 3D scene
+from the corner cameras; only the selected feed is drawn.

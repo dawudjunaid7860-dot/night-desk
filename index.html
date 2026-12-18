@@ -28,12 +28,13 @@
     <div class="card">
       <h2>How to Play</h2>
       <ul>
-        <li>🛎️ You work the <b>night desk</b> at a very strange hotel.</li>
-        <li>🧳 Guests check in all night — but <b>not everyone is a monster</b>.</li>
-        <li>👀 One of them is. Watch them, check the cameras, and <b>find the monster</b>.</li>
-        <li>🧹 Do your jobs around the hotel too — and whatever you do, survive the night.</li>
+        <li>🛎️ You work the <b>night desk</b> from 10 PM to 6 AM.</li>
+        <li>🧳 Guests ring the bell. Ask them questions and check their <b>ID</b>.</li>
+        <li>📹 One guest is a <b>monster in disguise</b> — it looks different on the <b>security cameras</b>!</li>
+        <li>🔑 Give real guests a key. <b>Turn the monster away!</b></li>
+        <li>🧹 Do jobs between guests for tips — and survive until 6 AM.</li>
       </ul>
-      <p class="controls-line">🕹️ Joystick to walk &nbsp;•&nbsp; Drag to look around<br/>⌨️ WASD + mouse drag on a computer</p>
+      <p class="controls-line">🕹️ Joystick to walk &nbsp;•&nbsp; Drag to look around<br/>👆 Tap doors and the desk bell to use them<br/>⌨️ WASD + mouse drag on a computer &nbsp;•&nbsp; E to interact</p>
       <button id="howClose" class="btn btn-play">GOT IT!</button>
     </div>
   </section>
@@ -49,9 +50,83 @@
   <!-- IN GAME UI -->
   <div id="hud" class="hidden">
     <button id="menuBtn">‹ Menu</button>
-    <div id="lookHint">🕹️ Joystick to walk • Drag to look</div>
+    <button id="muteBtn" aria-label="Sound on or off">🔊</button>
+    <div id="stats"><span id="clockHud">🕙 10:00 PM</span><span id="moneyHud">💵 $0</span></div>
+    <div id="objective" class="hidden"></div>
+    <div id="lookHint">🕹️ Joystick to walk • Drag to look • Tap guests, doors &amp; the bell</div>
+    <div id="toast" class="hidden"></div>
+    <div id="carry" class="hidden"></div>
+    <div id="progressWrap" class="hidden"><div id="progressLabel">Working…</div><div id="progressBar"><div id="progressFill"></div></div></div>
+    <div id="prompt" class="hidden"></div>
     <div id="joy"><div id="joyKnob"></div></div>
   </div>
+  <!-- DIALOGUE -->
+  <section id="dialogue" class="hidden">
+    <div class="dlg-panel">
+      <canvas id="dlgPortrait" width="180" height="180"></canvas>
+      <div class="dlg-main">
+        <div id="dlgName">Guest</div>
+        <div id="dlgLine">…</div>
+        <div class="dlg-questions">
+          <button class="qbtn" data-q="name">❓ What's your name?</button>
+          <button class="qbtn" data-q="why">❓ Why are you here?</button>
+          <button class="qbtn" data-q="id">🪪 Can I see your ID?</button>
+          <button class="qbtn qbtn-cam" id="dlgCamBtn">📹 Check cameras</button>
+        </div>
+        <div class="dlg-decide">
+          <button id="giveKeyBtn">🔑 Give key</button>
+          <button id="turnAwayBtn">🚪 Turn away</button>
+          <button id="dlgCloseBtn">↩ Back</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ID CARD -->
+  <section id="idCard" class="hidden">
+    <div class="id-card">
+      <div class="id-head">🪪 GUEST ID CARD</div>
+      <div class="id-body">
+        <canvas id="idPhoto" width="150" height="180"></canvas>
+        <div class="id-fields">
+          <div><label>NAME</label><span id="idName">—</span></div>
+          <div><label>FROM</label><span id="idFrom">—</span></div>
+          <div><label>BORN</label><span id="idBorn">—</span></div>
+          <div><label>EXPIRES</label><span id="idExpires">—</span></div>
+        </div>
+      </div>
+      <button id="idCloseBtn">Got it</button>
+    </div>
+  </section>
+
+  <!-- SECURITY CAMERAS -->
+  <section id="camUI" class="hidden">
+    <div class="cam-frame">
+      <div class="cam-top"><span id="camLabel">📹 CAM 1 — LOBBY</span><span class="cam-rec">● REC</span><span id="camTime">10:00 PM</span></div>
+      <div class="cam-scan"></div>
+      <div class="cam-bottom">
+        <button class="cambtn" data-cam="0">1 LOBBY</button>
+        <button class="cambtn" data-cam="1">2 ENTRANCE</button>
+        <button class="cambtn" data-cam="2">3 HALLWAY</button>
+        <button id="camCloseBtn">✕ Close</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- WIN / LOSE -->
+  <section id="endScreen" class="screen hidden">
+    <div class="card end-card">
+      <div id="endEmoji">🌅</div>
+      <h2 id="endTitle">You survived the night!</h2>
+      <p id="endLine"></p>
+      <div id="endStats"></div>
+      <div class="end-buttons">
+        <button id="againBtn" class="btn btn-play">▶ PLAY AGAIN</button>
+        <button id="endMenuBtn" class="btn btn-how">MENU</button>
+      </div>
+    </div>
+  </section>
+  <div id="fadeFx" class="hidden"></div>
 </div>
 <script type="module" src="/src/main.ts"></script>
 </body>
